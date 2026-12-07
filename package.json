@@ -1,0 +1,20 @@
+{
+  "name": "yuji-itadori-bot",
+  "version": "1.0.0",
+  "description": "ʏᴜᴊɪ ɪᴛᴀᴅᴏʀɪ - WhatsApp Bot (ESM, plugin case)",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.65",
+    "@rexxhayanasi/elaina-baileys": "latest",
+    "pino": "^9.6.0"
+  },
+  "author": "ᴅʜᴀɴʏʏ (ᴅʜᴀɴʏʏ-ɪɴғɪɴɪᴛʏ) • ᴇʟʟᴀ-ᴍᴅ",
+  "license": "UNLICENSED - dilarang diperjualbelikan"
+}
