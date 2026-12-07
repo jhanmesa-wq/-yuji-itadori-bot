@@ -24,8 +24,7 @@ import { preloadThumb } from './lib/helpers.js'
 import { onParticipants } from './lib/events.js'
 import ui from './lib/ui.js'
 
-ui.banner(config.botName, DEV.short)
-
+ui.banner(config.botName)
 await loadAll()
 watch()
 if (await preloadThumb()) ui.info('thumbnail menu siap')
