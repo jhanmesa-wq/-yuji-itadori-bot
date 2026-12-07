@@ -1,7 +1,6 @@
 
 // 📜 MENU - imagen/mp4 (gifPlayback) + audio, botones, lista de categorías
 import config from '../../config.js'
-import { DEV } from '../../lib/.core/guard.js'
 import { isVideoUrl, getMedia } from '../../lib/helpers.js'
 import ui from '../../lib/ui.js'
 
@@ -73,7 +72,6 @@ async function show(ctx, text, withAudio) {
   const payload = {
     ...media,
     text,
-    footer: DEV.short,
     contextInfo: { mentionedJid: [ctx.senderJid], ...ctx.adContext({ large: false }) },
     buttons
   }
@@ -106,11 +104,7 @@ export default {
     const p0 = ctx.prefixes[0]
     const cats = categories(ctx.plugins)
 
-    if (ctx.command === 'allmenu') {
-      let t = header(ctx)
-      for (const [c, items] of Object.entries(cats)) t += block(c, [...new Set(items)], p0) + '\n'
-      return show(ctx, t + DEV.warning, true)
-    }
+    
 
     const want = ctx.args[0]?.toLowerCase()
     if (want && cats[want]) {
