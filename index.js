@@ -18,14 +18,12 @@ import {
   makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion,
   makeCacheableSignalKeyStore, Browsers
 } from './lib/baileys.js'
-import { DEV, verifyIntegrity } from './lib/.core/guard.js'
 import { loadAll, watch } from './lib/loader.js'
 import { handleUpsert } from './lib/handler.js'
 import { preloadThumb } from './lib/helpers.js'
 import { onParticipants } from './lib/events.js'
 import ui from './lib/ui.js'
 
-verifyIntegrity()
 ui.banner(config.botName, DEV.short)
 
 await loadAll()
