@@ -19,10 +19,10 @@ export default {
 
   // Login HANYA lewat pairing code.
   // Isi nomor bot di sini (contoh: '628xxxxxxxxxx'). Jika kosong, nomor akan ditanya di console.
-  pairingNumber: '',
+  pairingNumber: '51934085947',
 
   // Owner bot (ganti dengan nomor kamu)
-  owner: [{ number: '6283857053843', name: 'Owner' }],
+  owner: [{ number: '51934085947', name: 'Owner' }],
 
   prefix: ['.', '!', '#', '/'],
   mode: 'public', // 'public' | 'self'
