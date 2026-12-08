@@ -23,6 +23,15 @@ import { handleUpsert } from './lib/handler.js'
 import { preloadThumb } from './lib/helpers.js'
 import { onParticipants } from './lib/events.js'
 import ui from './lib/ui.js'
+import http from 'http'
+
+const PORT = process.env.PORT || 3000
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' })
+  res.end('YUJI ITADORI BOT ONLINE ✅')
+}).listen(PORT, () => {
+  console.log('▪ Server en puerto ' + PORT)
+})
 
 ui.banner(config.botName)
 await loadAll()
