@@ -33,7 +33,7 @@ export default {
   airich: false, // etiqueta AI rich en respuestas de texto normal (opcional). El menú con botones en chat privado sale automáticamente con etiqueta AI.
   // Modo botón: 'text' (seguro, el menú siempre aparece) | 'relay' | 'lib' | 'legacy' | 'auto'.
   // Busca el que funcione con .buttontest y luego ponlo con .setbutton relay|lib|legacy
-  buttonMode: 'text',
+  buttonMode: 'auto',
   adReply: true, // miniatura grande (externalAdReply)
   fakeChat: 'verif', // 'kontak' | 'troli' | 'verif' | 'none'
 
