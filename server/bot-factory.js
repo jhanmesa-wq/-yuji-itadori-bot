@@ -14,12 +14,11 @@ function hashToken(token) {
   return createHash('sha256').update(token).digest();
 }
 
-function safeCompare(a, b) {
-  const left = hashToken(a);
-  const right = Buffer.from(b || '', 'hex');
+function safeCompare(token, storedHash) {
+  const left = hashToken(token);
+  const right = Buffer.from(storedHash || '', 'hex');
 
-  return right.length === left.length &&
-    timingSafeEqual(left, right);
+  return right.length === left.length && timingSafeEqual(left, right);
 }
 
 function makeServiceName(name, id) {
@@ -43,18 +42,38 @@ function validateConfig() {
     'MAIN_CALLBACK_URL'
   ];
 
-  const missing = required.filter(key => !ENV[key]);
+  const missing = required.filter(key => !String(ENV[key] || '').trim());
 
   if (missing.length) {
     throw new Error(`Faltan variables de entorno: ${missing.join(', ')}`);
   }
+
+  if (!/^https:\/\//i.test(ENV.RENDER_REPO_URL)) {
+    throw new Error('RENDER_REPO_URL debe ser la URL HTTPS del repositorio Git.');
+  }
+
+  if (!/^https:\/\//i.test(ENV.MAIN_CALLBACK_URL)) {
+    throw new Error('MAIN_CALLBACK_URL debe comenzar con https://');
+  }
+}
+
+function renderErrorMessage(data, status) {
+  const message =
+    data?.message ||
+    data?.error?.message ||
+    (typeof data?.error === 'string' ? data.error : null) ||
+    data?.code ||
+    `Render respondió HTTP ${status}`;
+
+  const code = data?.code ? ` (${data.code})` : '';
+  return `${message}${code}`;
 }
 
 async function sendFailure(phone) {
   try {
     await sendMainWhatsAppMessage(
       phone,
-      'Hubo un error creando tu bot, inténtalo de nuevo en la web'
+      'Hubo un error creando tu bot. Revisa los registros del panel e inténtalo de nuevo.'
     );
   } catch (error) {
     console.error('[BOT FACTORY] No se pudo enviar el aviso:', error.message);
@@ -81,7 +100,6 @@ export async function createBotService({ botName, phone }) {
   const requestId = randomUUID();
   const callbackToken = randomBytes(32).toString('hex');
   const callbackTokenHash = hashToken(callbackToken).toString('hex');
-
   const serviceName = makeServiceName(name, requestId);
 
   const record = {
@@ -98,10 +116,14 @@ export async function createBotService({ botName, phone }) {
     updatedAt: new Date()
   };
 
-  // Primero guardamos la solicitud en MongoDB.
   await requests.insertOne(record);
 
   try {
+    /*
+     * Render API: buildCommand/startCommand NO van directamente dentro de
+     * serviceDetails. Para un web_service con runtime nativo deben ir dentro
+     * de serviceDetails.envSpecificDetails.
+     */
     const renderBody = {
       type: 'web_service',
       name: serviceName,
@@ -112,10 +134,12 @@ export async function createBotService({ botName, phone }) {
 
       serviceDetails: {
         runtime: 'node',
-        plan: ENV.RENDER_PLAN || 'starter',
+        plan: ENV.RENDER_PLAN || 'free',
         region: ENV.RENDER_REGION || 'oregon',
-        buildCommand: 'npm install',
-        startCommand: 'npm start'
+        envSpecificDetails: {
+          buildCommand: 'npm install',
+          startCommand: 'npm start'
+        }
       },
 
       envVars: [
@@ -125,42 +149,40 @@ export async function createBotService({ botName, phone }) {
         { key: 'BOT_PHONE', value: number },
         { key: 'BOT_REQUEST_ID', value: requestId },
         { key: 'DB_URL', value: ENV.DB_URL },
-        { key: 'MAIN_CALLBACK_URL', value: ENV.MAIN_CALLBACK_URL },
+        { key: 'MONGODB_DB', value: ENV.MONGODB_DB || '' },
+        { key: 'MAIN_CALLBACK_URL', value: ENV.MAIN_CALLBACK_URL.replace(/\/+$/, '') },
         { key: 'BOT_CALLBACK_TOKEN', value: callbackToken }
       ]
     };
 
-    const response = await fetch(
-      'https://api.render.com/v1/services',
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${ENV.RENDER_API_KEY}`,
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(renderBody),
-        signal: AbortSignal.timeout(30000)
-      }
-    );
+    const response = await fetch('https://api.render.com/v1/services', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${ENV.RENDER_API_KEY}`,
+        Accept: 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(renderBody),
+      signal: AbortSignal.timeout(30000)
+    });
 
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(
-        data?.message ||
-        data?.error ||
-        `Render respondió HTTP ${response.status}`
-      );
+      const message = renderErrorMessage(data, response.status);
+      const error = new Error(message);
+      error.renderStatus = response.status;
+      error.renderCode = data?.code || null;
+      throw error;
     }
 
-    const service = data.service || data;
+    const service = data?.service || data;
 
-    if (!service.id) {
-      throw new Error('Render no devolvió el ID del servicio.');
+    if (!service?.id) {
+      console.error('[RENDER API] Respuesta sin ID de servicio:', data);
+      throw new Error('Render aceptó la solicitud, pero no devolvió el ID del servicio.');
     }
 
-    // Guardamos el ID del servicio y mantenemos estado creando.
     await requests.updateOne(
       { _id: requestId },
       {
@@ -173,7 +195,12 @@ export async function createBotService({ botName, phone }) {
       }
     );
 
-    // Respondemos sin esperar al despliegue.
+    console.log('[RENDER API] Servicio creado:', {
+      serviceId: service.id,
+      serviceName,
+      requestId
+    });
+
     return {
       requestId,
       serviceId: service.id,
@@ -181,22 +208,31 @@ export async function createBotService({ botName, phone }) {
     };
 
   } catch (error) {
+    console.error('[BOT FACTORY] Falló la creación del servicio en Render:', {
+      status: error.renderStatus || null,
+      code: error.renderCode || null,
+      message: error.message
+    });
+
     await requests.updateOne(
       { _id: requestId },
       {
         $set: {
           status: 'error',
           error: error.message,
+          renderHttpStatus: error.renderStatus || null,
+          renderErrorCode: error.renderCode || null,
           updatedAt: new Date()
         }
       }
-    );
+    ).catch(dbError => {
+      console.error('[BOT FACTORY] No se pudo guardar el error:', dbError.message);
+    });
 
     await sendFailure(number);
 
-    throw new Error(
-      'No se pudo crear el servicio en Render. Se ha registrado el error.'
-    );
+    // Devolvemos el motivo real de Render para que el panel no lo oculte.
+    throw new Error(`No se pudo crear el servicio en Render: ${error.message}`);
   }
 }
 
@@ -223,7 +259,6 @@ export async function completeBotReady(payload, authorization) {
     throw new Error('Autorización inválida.');
   }
 
-  // Evita reenviar la notificación si el hijo repite el aviso.
   if (record.notificationSent) {
     return { success: true, alreadySent: true };
   }
@@ -238,7 +273,7 @@ export async function completeBotReady(payload, authorization) {
 `¡Tu bot *${record.botName}* ya está listo! 🤖
 Tu código es: ${formattedCode}
 Ve a WhatsApp > Dispositivos vinculados > Vincular con número y pon este código.
-El código vence en 30 segundos, si vence pídele otro con .code`;
+El código vence en 30 segundos; si vence, vuelve a solicitar uno.`;
 
   await sendMainWhatsAppMessage(record.phone, message);
 
