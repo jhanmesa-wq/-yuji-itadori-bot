@@ -1,0 +1,268 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: Inter, Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  color: #fff;
+  background: #100b13 center / cover fixed;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      130deg,
+      rgba(8, 5, 12, .95),
+      rgba(30, 9, 20, .83)
+    );
+}
+
+.container {
+  width: min(100% - 30px, 560px);
+  margin: auto;
+  padding: 45px 0 25px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.logo {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+}
+
+.brand {
+  min-width: 0;
+}
+
+.eyebrow {
+  color: #fa577c;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 800;
+}
+
+.brand h1 {
+  font-size: clamp(24px, 6vw, 34px);
+  letter-spacing: 2px;
+  margin: 5px 0;
+}
+
+.brand p {
+  color: #b8aeba;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.card,
+.success-card {
+  background: rgba(20, 14, 24, .94);
+  border: 1px solid #513044;
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 20px 70px #0009;
+  backdrop-filter: blur(14px);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 28px;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #70243f;
+  color: #ff9db5;
+  font-weight: 900;
+}
+
+.card-title h2 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+.card-title p {
+  color: #aaa0b0;
+  font-size: 12px;
+}
+
+label {
+  display: block;
+  margin: 17px 0 9px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+input {
+  width: 100%;
+  background: #100c14;
+  border: 1px solid #4b394d;
+  border-radius: 12px;
+  padding: 16px;
+  color: white;
+  outline: none;
+  font-size: 16px;
+}
+
+input:focus {
+  border-color: #ed5276;
+  box-shadow: 0 0 0 3px #ed527622;
+}
+
+.phone-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #100c14;
+  border: 1px solid #4b394d;
+  border-radius: 12px;
+  padding-left: 15px;
+}
+
+.phone-input span {
+  color: #ff7798;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.phone-input input {
+  border: 0;
+  background: transparent;
+}
+
+small {
+  display: block;
+  margin-top: 8px;
+  color: #938697;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+button {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #a92248, #ed5276);
+  color: white;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.button-image {
+  max-width: 28px;
+  max-height: 28px;
+  object-fit: contain;
+}
+
+.success-card {
+  text-align: center;
+  border-color: #8c3456;
+  padding: 32px 25px;
+}
+
+.success-icon {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #183c2e;
+  color: #6af0ad;
+  font-size: 35px;
+  font-weight: 900;
+}
+
+.success-card h2 {
+  font-size: 23px;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.time {
+  color: #ff8ca8;
+  font-weight: 800;
+  margin-bottom: 23px;
+}
+
+.success-message {
+  background: #100c14;
+  border: 1px solid #493044;
+  border-radius: 14px;
+  padding: 20px;
+  color: #d0c4d1;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.leave {
+  color: #ff9bb3;
+  font-weight: 900;
+  margin-top: 13px;
+}
+
+.error {
+  color: #ff839b;
+  font-size: 12px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  color: #837687;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 25px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding-top: 28px;
+  }
+
+  .card,
+  .success-card {
+    padding: 22px;
+  }
+}
