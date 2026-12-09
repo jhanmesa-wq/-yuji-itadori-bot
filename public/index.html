@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b13">
+  <title>YUJI ITADORI | Crear bot</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <main class="container">
+
+    <header class="header">
+      <img id="titleImage" class="logo hidden" alt="Logo">
+
+      <div class="brand">
+        <span class="eyebrow">PANEL DE CREACIÓN</span>
+        <h1 id="brandTitle">YUJI ITADORI</h1>
+        <p id="brandSubtitle">CREA TU PROPIO BOT DE WHATSAPP</p>
+      </div>
+    </header>
+
+    <section class="card" id="formCard">
+
+      <div class="card-title">
+        <span class="number">01</span>
+        <div>
+          <h2>Crear mi bot</h2>
+          <p>Completa los datos para iniciar la creación.</p>
+        </div>
+      </div>
+
+      <form id="createForm">
+
+        <label for="botName">Nombre de tu bot</label>
+        <input
+          id="botName"
+          name="botName"
+          type="text"
+          placeholder="Ejemplo: Mi Yuji Bot"
+          minlength="2"
+          maxlength="32"
+          autocomplete="off"
+          required
+        >
+
+        <label for="phone">Número de WhatsApp</label>
+
+        <div class="phone-input">
+          <span>+</span>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputmode="numeric"
+            placeholder="51999999999"
+            minlength="8"
+            maxlength="15"
+            required
+          >
+        </div>
+
+        <small>
+          Escribe tu número con código de país, sin espacios ni símbolos.
+        </small>
+
+        <button id="createButton" type="submit">
+          <img id="buttonImage" class="button-image hidden" alt="">
+          <span id="buttonText">CREAR MI BOT</span>
+        </button>
+
+        <p id="errorMessage" class="error hidden"></p>
+
+      </form>
+    </section>
+
+    <!-- CONFIRMACIÓN -->
+    <section id="successCard" class="success-card hidden">
+
+      <div class="success-icon">✓</div>
+
+      <h2>¡Listo! Tu bot se está creando</h2>
+
+      <p class="time">Esto tarda de 3 a 6 minutos</p>
+
+      <div class="success-message">
+        <p>
+          Cuando tu sesión esté creada te enviaremos el código por
+          WhatsApp al número que pusiste.
+        </p>
+
+        <p class="leave">
+          Puedes salir de la página.
+        </p>
+      </div>
+
+      <button id="understoodButton" type="button">
+        ENTENDIDO
+      </button>
+
+    </section>
+
+    <footer>
+      YUJI ITADORI · BOT CREATOR
+    </footer>
+
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
