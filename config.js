@@ -11,7 +11,7 @@ export default {
     title: process.env.WEB_TITLE || 'YUJI ITADORI',
     subtitle: process.env.WEB_SUBTITLE || 'CREA TU PROPIO BOT DE WHATSAPP',
     backgroundUrl: process.env.WEB_BACKGROUND_URL ||
-      'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1920&q=85',
+      'https://files.catbox.moe/k6p9wn.jpg',
     titleImageUrl: process.env.WEB_TITLE_IMAGE_URL || '',
     connectButtonImageUrl: process.env.WEB_BUTTON_IMAGE_URL || ''
   },
