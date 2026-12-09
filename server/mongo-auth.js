@@ -262,17 +262,22 @@ export async function saveSessionRecord(record) {
     { upsert: true }
   );
 }
-
 export async function listSessionRecords() {
   const database = getMongoDb();
 
-  return database.collection(COLLECTIONS.sessions)
+  const records = await database.collection(COLLECTIONS.sessions)
     .find({
       status: { $ne: 'logged_out' }
     })
     .toArray();
-}
 
+  // MongoDB guarda el identificador en _id.
+  // Lo convertimos a id para que sessions.js pueda restaurarlo.
+  return records.map(record => ({
+    ...record,
+    id: String(record._id)
+  }));
+}
 export async function deleteMongoSession(sessionId) {
   if (!safeSessionId(sessionId)) {
     throw new Error('ID de sesión inválido.');
