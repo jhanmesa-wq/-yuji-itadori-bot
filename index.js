@@ -24,6 +24,7 @@ import { preloadThumb } from './lib/helpers.js'
 import { onParticipants } from './lib/events.js'
 import ui from './lib/ui.js'
 import http from 'http'
+import { attachDebug } from './lib/debug.js'
 
 const PORT = process.env.PORT || 3000
 http.createServer((req, res) => {
