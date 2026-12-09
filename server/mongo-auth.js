@@ -240,7 +240,6 @@ export async function createMongoAuthState(sessionId) {
     }
   };
 }
-
 export async function saveSessionRecord(record) {
   const database = getMongoDb();
 
@@ -248,20 +247,27 @@ export async function saveSessionRecord(record) {
     throw new Error('ID de sesión inválido.');
   }
 
+  const { id, createdAt, ...fields } = record;
+
   await database.collection(COLLECTIONS.sessions).updateOne(
-    { _id: record.id },
-    {
-      $set: {
-        ...record,
-        updatedAt: new Date()
-      },
-      $setOnInsert: {
-        createdAt: new Date()
+    { _id: id },
+    [
+      {
+        $set: {
+          ...fields,
+          updatedAt: '$$NOW',
+          createdAt: {
+            $ifNull: [
+              '$createdAt',
+              { $literal: createdAt || new Date() }
+            ]
+          }
+        }
       }
-    },
+    ],
     { upsert: true }
   );
-}
+            }
 export async function listSessionRecords() {
   const database = getMongoDb();
 
