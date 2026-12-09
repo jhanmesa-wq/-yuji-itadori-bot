@@ -214,9 +214,21 @@ async function connectSocket(session, { newPair = false } = {}) {
 
           session.resolveCode?.(session.pairingCode);
 
-          console.log(
-            `[SESSION ${session.id}] Código de vinculación generado.`
-          );
+if (session.id === OWNER_SESSION_ID) {
+  console.log('');
+  console.log('================================================');
+  console.log('[OWNER] CÓDIGO DE VINCULACIÓN DE WHATSAPP');
+  console.log(`[OWNER] Número configurado: +${session.phone}`);
+  console.log(`[OWNER] CÓDIGO: ${session.pairingCode}`);
+  console.log('[OWNER] WhatsApp > Dispositivos vinculados >');
+  console.log('[OWNER] Vincular dispositivo > Vincular con número.');
+  console.log('================================================');
+  console.log('');
+} else {
+  console.log(
+    `[SESSION ${session.id}] Código de vinculación generado.`
+  );
+}
 
         } catch (error) {
           session.status = 'error';
