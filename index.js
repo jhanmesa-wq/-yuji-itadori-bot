@@ -8,6 +8,7 @@ import { connectMongo } from './server/mongo-auth.js';
 
 import {
   restoreSessions,
+  startOwnerSession,
   createPairing
 } from './server/sessions.js';
 
@@ -154,12 +155,19 @@ async function main() {
   }
 
   startWebServer(process.env.PORT || 3000);
-
   await restoreSessions();
 
-  console.log(
-    '[YUJI] Servidor principal iniciado correctamente.'
+// Conectar automáticamente el WhatsApp Owner.
+await startOwnerSession().catch(error => {
+  console.error(
+    '[OWNER] No se pudo iniciar la sesión Owner:',
+    error.message
   );
+});
+
+console.log(
+  '[YUJI] Servidor principal iniciado correctamente.'
+);
 }
 
 main().catch(error => {
