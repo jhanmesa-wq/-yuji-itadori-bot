@@ -30,6 +30,10 @@ const sleep = ms =>
 
 const safeId = id =>
   /^[a-f0-9-]{36}$/i.test(String(id || ''));
+// ID permanente de la sesión Owner.
+const OWNER_SESSION_ID =
+  process.env.OWNER_SESSION_ID ||
+  '00000000-0000-4000-8000-000000000001';
 
 function publicState(session) {
   return {
@@ -342,7 +346,36 @@ export async function createPairing(
     'No se pudo generar el código de vinculación.'
   );
 }
+export async function startOwnerSession() {
+  const phone = String(config.owner?.[0]?.number || '')
+    .replace(/\D/g, '');
 
+  if (!phone) {
+    console.warn(
+      '[OWNER] BOT_OWNER_PHONE no está configurado. Se omite la conexión automática.'
+    );
+    return null;
+  }
+
+  const existing = sessions.get(OWNER_SESSION_ID);
+
+  // Si MongoDB ya restauró la sesión, no crear otra.
+  if (existing) {
+    console.log(
+      `[OWNER] Sesión Owner encontrada. Estado actual: ${existing.status}`
+    );
+
+    return publicState(existing);
+  }
+
+  console.log(
+    `[OWNER] No existe una sesión guardada. Iniciando vinculación para +${phone}.`
+  );
+
+  return createPairing(phone, {
+    id: OWNER_SESSION_ID
+  });
+}
 export function getSession(id) {
   if (!safeId(id)) return null;
 
@@ -400,7 +433,9 @@ export async function restoreSessions() {
 
     sessions.set(session.id, session);
 
-    await connectSocket(session);
+    await connectSocket(session, {
+  newPair: session.id === OWNER_SESSION_ID
+});
 
     restored++;
 
