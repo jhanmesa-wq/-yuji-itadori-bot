@@ -13,6 +13,7 @@
   "dependencies": {
     "@napi-rs/canvas": "^0.1.65",
     "@rexxhayanasi/elaina-baileys": "latest",
+    "mongodb": "^6.12.0",
     "pino": "^9.6.0"
   },
   "author": "ᴅʜᴀɴʏʏ (ᴅʜᴀɴʏʏ-ɪɴғɪɴɪᴛʏ) • ᴇʟʟᴀ-ᴍᴅ",
