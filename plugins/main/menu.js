@@ -108,14 +108,14 @@ export default {
 
     const want = ctx.args[0]?.toLowerCase()
     if (want && cats[want]) {
-      const t = header(ctx) + `${META[want]?.icon || '✧'} _${META[want]?.desc || want}_\n\n` + block(want, [...new Set(cats[want])], p0) + `\n${DEV.warning}`
+      const t = header(ctx) + `${META[want]?.icon || '✧'} _${META[want]?.desc || want}_\n\n` + block(want, [...new Set(cats[want])], p0)
       return show(ctx, t, false)
     }
 
     let t = header(ctx) + `╭─「 ʟɪsᴛᴀ ᴅᴇʟ ᴍᴇɴᴜ 」\n`
     for (const c of Object.keys(cats)) t += `│ ${META[c]?.icon || '✧'} ${p0}menu ${c}  _(${new Set(cats[c]).size})_\n`
     t += `│ 📜 ${p0}allmenu\n│ 👤 ${p0}dev\n╰──────────────\n\n`
-    t += `ᴇʟɪɢᴇ ᴜɴᴀ ᴄᴀᴛᴇɢᴏʀɪᴀ ᴇɴ ᴇʟ ʙᴏᴛᴏ́ɴ ᴏ ᴇsᴄʀɪʙᴇ ᴇʟ ᴄᴏᴍᴀɴᴅᴏ.\n\n${DEV.warning}`
+    t += `ᴇʟɪɢᴇ ᴜɴᴀ ᴄᴀᴛᴇɢᴏʀɪᴀ ᴇɴ ᴇʟ ʙᴏᴛᴏ́ɴ ᴏ ᴇsᴄʀɪʙᴇ ᴇʟ ᴄᴏᴍᴀɴᴅᴏ.`
     return show(ctx, t, true)
   }
           }
