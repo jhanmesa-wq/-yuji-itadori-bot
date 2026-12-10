@@ -36,11 +36,20 @@ async function loadConfig() {
     $('brandSubtitle').textContent = cfg.subtitle;
     document.title = `${cfg.title} | Crear bot`;
 
-    if (cfg.backgroundUrl) {
-      document.body.style.backgroundImage =
-        `url("${cfg.backgroundUrl.replace(/["\\]/g, '')}")`;
-    }
+        if (cfg.backgroundUrl) {
+      const url = cfg.backgroundUrl.replace(/["\\\s]/g, '');
+      const img = new Image();
 
+      img.onload = () => {
+        $('bg').style.backgroundImage = `url("${url}")`;
+      };
+
+      img.onerror = () => {
+        console.warn('No se pudo cargar el fondo:', url);
+      };
+
+      img.src = url;
+        }
     if (cfg.titleImageUrl) {
       $('titleImage').src = cfg.titleImageUrl;
       $('titleImage').classList.remove('hidden');
