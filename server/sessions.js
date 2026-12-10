@@ -500,10 +500,36 @@ export async function sendMainWhatsAppMessage(phone, message) {
       'El WhatsApp principal no está conectado.'
     );
   }
+  const sock = mainSession.sock;
 
-  await mainSession.sock.sendMessage(
-    `${destination}@s.whatsapp.net`,
-    { text: String(message) }
+  let jid = `${destination}@s.whatsapp.net`;
+
+  try {
+    const [found] = await sock.onWhatsApp(destination);
+
+    if (!found?.exists) {
+      throw new Error(
+        `El número +${destination} no tiene WhatsApp. Revisa el código de país.`
+      );
+    }
+
+    jid = found.jid || jid;
+  } catch (error) {
+    if (/no tiene WhatsApp/.test(error.message)) throw error;
+
+    console.warn(
+      '[MAIN-MSG] No se pudo verificar el número, se usará el JID directo:',
+      error.message
+    );
+  }
+
+  const sent = await sock.sendMessage(jid, {
+    text: String(message)
+  });
+
+  console.log(
+    `[MAIN-MSG] Mensaje enviado a +${destination} (${jid}) id=${sent?.key?.id || 'sin-id'}` +
+    (destination === ownerNumber ? ' [ATENCIÓN: el destino es el propio Owner]' : '')
   );
 
   return true;
