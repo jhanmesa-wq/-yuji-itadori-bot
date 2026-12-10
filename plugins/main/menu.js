@@ -40,7 +40,6 @@ function header(ctx) {
     `╰──────────────\n\n`
   )
 }
-
 async function show(ctx, text, withAudio) {
   const { sock, chat, fake } = ctx
   const p0 = ctx.prefixes[0]
@@ -66,24 +65,32 @@ async function show(ctx, text, withAudio) {
     { url: config.channel.url, text: '📢 Canal' }
   ]
 
-  // El media se descarga una sola vez (cache); si falla el menú igual se envía sin imagen
   const buf = await getMedia(config.menuMedia)
   const media = buf ? (isVideoUrl(config.menuMedia) ? { video: buf } : { image: buf }) : {}
-  const payload = {
-    ...media,
-    text,
-    contextInfo: { mentionedJid: [ctx.senderJid], ...ctx.adContext({ large: false }) },
-    buttons
-  }
+  const contextInfo = { mentionedJid: [ctx.senderJid], ...ctx.adContext({ large: false }) }
   const opts = { quoted: fake || ctx.m }
 
+  // 1) MENÚ COMPLETO: mensaje normal, lo ven TODOS
   try {
-    if (config.useButtons) await ctx.sendButtons(sock, chat, payload, opts)
-    else if (buf) await ctx.sendMedia(sock, chat, payload, opts)
-    else await sock.sendMessage(chat, { text, mentions: [ctx.senderJid] }, opts)
+    if (buf) await ctx.sendMedia(sock, chat, { ...media, text, contextInfo }, opts)
+    else await sock.sendMessage(chat, { text, mentions: [ctx.senderJid], contextInfo }, opts)
   } catch (e) {
     ui.err('Error al enviar el menú:', e.message)
     await sock.sendMessage(chat, { text, mentions: [ctx.senderJid] }, { quoted: ctx.m })
+  }
+
+  // 2) BOTONES: mensaje aparte; si falla no rompe el menú
+  if (config.useButtons) {
+    try {
+      await ctx.sendButtons(
+        sock,
+        chat,
+        { text: `☰ *${config.botName}*\nElige una opción:`, footer: 'ᴍᴇɴᴜ', buttons, contextInfo: { mentionedJid: [ctx.senderJid] } },
+        opts
+      )
+    } catch (e) {
+      ui.warn('Botones del menú fallaron:', e.message)
+    }
   }
 
   if (withAudio && config.sendMenuAudio && config.menuAudio) {
@@ -94,8 +101,7 @@ async function show(ctx, text, withAudio) {
       ui.warn('Audio del menú falló:', e.message)
     }
   }
-}
-
+  }
 export default {
   cmd: ['menu', 'help', 'start', 'allmenu'],
   tags: ['main'],
@@ -118,4 +124,4 @@ export default {
     t += `ᴇʟɪɢᴇ ᴜɴᴀ ᴄᴀᴛᴇɢᴏʀɪᴀ ᴇɴ ᴇʟ ʙᴏᴛᴏ́ɴ ᴏ ᴇsᴄʀɪʙᴇ ᴇʟ ᴄᴏᴍᴀɴᴅᴏ.`
     return show(ctx, t, true)
   }
-          }
+ }
