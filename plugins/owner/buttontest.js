@@ -25,7 +25,7 @@ export default {
       { url: ctx.config.channel.url, text: '📢 Saluran' }
     ]
     const report = []
-    for (const mode of ['relay', 'lib', 'legacy']) {
+    for (const mode of ['relay', 'lib', 'relay2', 'legacy']) {
       try {
         await sendButtonsVia(ctx.sock, ctx.chat, { text: `Tes button: *${mode}*\nKalau tombol di bawah muncul, pakai mode ini.`, footer: 'buttontest', buttons }, { quoted: ctx.m }, mode)
         report.push(`• ${mode}: terkirim`)
