@@ -35,7 +35,7 @@ export default {
   airich: false,
   buttonMode: 'auto',
   adReply: true,
-  fakeChat: 'verif',
+  fakeChat: 'none',
 
   channel: {
     name: 'ʏᴜᴊɪ ɪᴛᴀᴅᴏʀɪ',
