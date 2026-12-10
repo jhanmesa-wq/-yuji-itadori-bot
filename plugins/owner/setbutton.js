@@ -12,7 +12,7 @@
 
 import { buttonMode } from '../../lib/helpers.js'
 
-const MODES = ['auto', 'relay', 'lib', 'legacy', 'text']
+const MODES = ['auto', 'relay', 'lib', 'legacy','relay2' 'text']
 
 export default {
   cmd: ['setbutton'],
