@@ -8,12 +8,18 @@
   color-scheme: dark;
   font-family: Inter, Arial, sans-serif;
 }
-
 body {
   min-height: 100vh;
   color: #fff;
-  background: #100b13 center / cover fixed;
+  background-color: #100b13;
   position: relative;
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: #100b13 center / cover no-repeat;
 }
 
 body::before {
@@ -24,8 +30,8 @@ body::before {
   background:
     linear-gradient(
       130deg,
-      rgba(8, 5, 12, .95),
-      rgba(30, 9, 20, .83)
+      rgba(8, 5, 12, .55),
+      rgba(30, 9, 20, .35)
     );
 }
 
